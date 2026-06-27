@@ -4,6 +4,33 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Calculator, Home, MapPin, Hash, CalendarDays, KeyRound, Building } from "lucide-react";
 
+function formatNumber(value) {
+  if (value === "" || value === null || value === undefined) return "";
+
+  const numericValue = String(value).replace(/,/g, "").trim();
+  if (numericValue === "") return "";
+
+  const [integerPart, decimalPart] = numericValue.split(".");
+  const formattedInteger = Number(integerPart || 0).toLocaleString("en-US");
+
+  if (decimalPart === undefined) return formattedInteger;
+
+  return `${formattedInteger}.${decimalPart.slice(0, 2)}`;
+}
+
+function sanitizeNumberInput(value) {
+  if (value === "") return "";
+
+  const cleaned = value.replace(/,/g, "").replace(/[^\d.]/g, "");
+  const [integerPart = "", ...decimalParts] = cleaned.split(".");
+
+  if (decimalParts.length === 0) {
+    return integerPart;
+  }
+
+  return `${integerPart}.${decimalParts.join("").slice(0, 2)}`;
+}
+
 export default function PropertyForm({ onCalculate }) {
   const [formData, setFormData] = useState({
     property: "",
@@ -24,6 +51,10 @@ export default function PropertyForm({ onCalculate }) {
 
   function handleChange(field, value) {
     setFormData((prev) => ({ ...prev, [field]: value }));
+  }
+
+  function handleNumberChange(field, value) {
+    handleChange(field, formatNumber(sanitizeNumberInput(value)));
   }
 
   function handleSubmit(e) {
@@ -94,10 +125,11 @@ export default function PropertyForm({ onCalculate }) {
             <div key={key} className="space-y-1.5">
               <Label className="text-xs text-muted-foreground">{label}</Label>
               <Input
-                type="number"
+                type="text"
+                inputMode="decimal"
                 placeholder="0.00"
                 value={formData[key]}
-                onChange={(e) => handleChange(key, e.target.value)}
+                onChange={(e) => handleNumberChange(key, e.target.value)}
                 min="0"
                 step="0.01"
               />
@@ -169,10 +201,11 @@ export default function PropertyForm({ onCalculate }) {
               <KeyRound className="w-3.5 h-3.5" /> Annual Rent Paid by Seller
             </Label>
             <Input
-              type="number"
+              type="text"
+              inputMode="decimal"
               placeholder="0.00"
               value={formData.annualRent}
-              onChange={(e) => handleChange("annualRent", e.target.value)}
+              onChange={(e) => handleNumberChange("annualRent", e.target.value)}
               min="0"
               step="0.01"
             />
@@ -182,10 +215,11 @@ export default function PropertyForm({ onCalculate }) {
               <KeyRound className="w-3.5 h-3.5" /> Security Deposit
             </Label>
             <Input
-              type="number"
+              type="text"
+              inputMode="decimal"
               placeholder="0.00"
               value={formData.securityDeposit}
-              onChange={(e) => handleChange("securityDeposit", e.target.value)}
+              onChange={(e) => handleNumberChange("securityDeposit", e.target.value)}
               min="0"
               step="0.01"
             />

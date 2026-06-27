@@ -6,6 +6,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Share2, ExternalLink, BookOpen } from "lucide-react";
 import { Link } from "react-router-dom";
 
+function parseFormattedNumber(value) {
+  if (value === "" || value === null || value === undefined) return 0;
+  const numericValue = Number(String(value).replace(/,/g, ""));
+  return Number.isFinite(numericValue) ? numericValue : 0;
+}
+
 
 export default function Home() {
   const [results, setResults] = useState(null);
@@ -42,16 +48,17 @@ export default function Home() {
     const year = transferDate.getFullYear();
 
     const quarters = [
-    calculateQuarter(year, 0, 2, formData.q1, transferDate),
-    calculateQuarter(year, 3, 5, formData.q2, transferDate),
-    calculateQuarter(year, 6, 8, formData.q3, transferDate),
-    calculateQuarter(year, 9, 11, formData.q4, transferDate)];
+      calculateQuarter(year, 0, 2, parseFormattedNumber(formData.q1), transferDate),
+      calculateQuarter(year, 3, 5, parseFormattedNumber(formData.q2), transferDate),
+      calculateQuarter(year, 6, 8, parseFormattedNumber(formData.q3), transferDate),
+      calculateQuarter(year, 9, 11, parseFormattedNumber(formData.q4), transferDate),
+    ];
 
 
     const totalRefund = quarters.reduce((sum, q) => sum + q.refund, 0);
 
     // Rental refund: annual rent / rental period days * remaining days from transfer date
-    const annualRent = parseFloat(formData.annualRent) || 0;
+    const annualRent = parseFormattedNumber(formData.annualRent);
     let rentalRefund = 0;
     let rentalPeriodDays = 0;
     let rentalDailyRate = 0;
@@ -67,7 +74,7 @@ export default function Home() {
       if (rentalRemainingDays < 0) rentalRemainingDays = 0;
       const rentalOnlyRefund = rentalRemainingDays * rentalDailyRate;
       const vatAmount = formData.applyVat ? rentalOnlyRefund * 0.05 : 0;
-      rentalRefund = rentalOnlyRefund + vatAmount + (parseFloat(formData.securityDeposit) || 0);
+      rentalRefund = rentalOnlyRefund + vatAmount + parseFormattedNumber(formData.securityDeposit);
     }
 
     setResults({
@@ -78,7 +85,7 @@ export default function Home() {
       annualRent,
       rentalStartDate: formData.rentalStartDate,
       rentalEndDate: formData.rentalEndDate,
-      securityDeposit: parseFloat(formData.securityDeposit) || 0,
+      securityDeposit: parseFormattedNumber(formData.securityDeposit),
       isCommercial: formData.isCommercial,
       applyVat: formData.applyVat,
       quarters,
