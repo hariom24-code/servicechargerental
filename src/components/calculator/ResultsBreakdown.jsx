@@ -8,7 +8,7 @@ import { jsPDF } from "jspdf";
 const QUARTER_LABELS = ["Q1 · Jan–Mar", "Q2 · Apr–Jun", "Q3 · Jul–Sep", "Q4 · Oct–Dec"];
 
 function formatNum(value) {
-  return value.toLocaleString("en-AE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return value.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 function Money({ value, className = "" }) {
@@ -157,11 +157,11 @@ async function exportPDF(results) {
     doc.text(String(q.totalDays), cols[1], y, { align: "center" });
     doc.text(String(q.usedDays), cols[2], y, { align: "center" });
     doc.text(String(q.remainingDays), cols[3], y, { align: "center" });
-    doc.text(`${AED} ${q.daily.toFixed(2)}`, cols[4], y, { align: "right" });
-    doc.text(`${AED} ${q.fee.toLocaleString("en-AE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, cols[5], y, { align: "right" });
+    doc.text(`${AED} ${q.daily.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, cols[4], y, { align: "right" });
+    doc.text(`${AED} ${q.fee.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, cols[5], y, { align: "right" });
     doc.setFont("helvetica", "bold");
     if (q.refund > 0) doc.setTextColor(5, 150, 105); else doc.setTextColor(100, 100, 100);
-    doc.text(`${AED} ${q.refund.toLocaleString("en-AE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, cols[6], y, { align: "right" });
+    doc.text(`${AED} ${q.refund.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, cols[6], y, { align: "right" });
     doc.setFont("helvetica", "normal");
     doc.setTextColor(40);
     doc.setDrawColor(230);
@@ -177,7 +177,7 @@ async function exportPDF(results) {
   doc.setFont("helvetica", "bold");
   doc.setTextColor(4, 120, 87);
   doc.text("Provisional Service Fee on Pro-rata from buyer to seller", 20, y + 3.5);
-  doc.text(`${AED} ${totalRefund.toLocaleString("en-AE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, 192, y + 3.5, { align: "right" });
+  doc.text(`${AED} ${totalRefund.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, 192, y + 3.5, { align: "right" });
 
   // Rental Refund Section
   if (annualRent > 0 && rentalStartDate && rentalEndDate) {
@@ -196,10 +196,10 @@ async function exportPDF(results) {
     const fmtD = (d) => new Date(d).toLocaleDateString("en-AE", { day: "2-digit", month: "long", year: "numeric" });
     const rentalRows = [
       ["Rental Period", `${fmtD(rentalStartDate)} – ${fmtD(rentalEndDate)}`],
-      ["Annual Rent", `${AED} ${annualRent.toLocaleString("en-AE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`],
-      ...(securityDeposit > 0 ? [["Security Deposit", `${AED} ${securityDeposit.toLocaleString("en-AE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`]] : []),
+      ["Annual Rent", `${AED} ${annualRent.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`],
+      ...(securityDeposit > 0 ? [["Security Deposit", `${AED} ${securityDeposit.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`]] : []),
       ["Rental Period Days", `${rentalPeriodDays} days`],
-      ["Daily Rate", `${AED} ${rentalDailyRate.toFixed(2)}`],
+      ["Daily Rate", `${AED} ${rentalDailyRate.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`],
       ["Remaining Days (transfer to rental end)", `${rentalRemainingDays} days`],
     ];
     rentalRows.forEach(([label, val]) => {
@@ -221,14 +221,14 @@ async function exportPDF(results) {
     doc.setFont("helvetica", "bold");
     doc.setTextColor(4, 120, 87);
     doc.text("Rental Refund on Pro-rata from seller to buyer", 20, y + 3.5);
-    doc.text(`${AED} ${baseTotal.toLocaleString("en-AE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, 192, y + 3.5, { align: "right" });
+    doc.text(`${AED} ${baseTotal.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, 192, y + 3.5, { align: "right" });
     y += 14;
     if (applyVat) {
       doc.setFont("helvetica", "normal");
       doc.setTextColor(100);
       doc.text("5% VAT (Commercial)", 14, y);
       doc.setTextColor(180, 100, 0);
-      doc.text(`${AED} ${vatAmt.toFixed(2)}`, 192, y, { align: "right" });
+      doc.text(`${AED} ${vatAmt.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, 192, y, { align: "right" });
       doc.setDrawColor(230);
       doc.line(14, y + 2.5, 196, y + 2.5);
       y += 10;
@@ -238,7 +238,7 @@ async function exportPDF(results) {
       doc.setFont("helvetica", "bold");
       doc.setTextColor(180, 100, 0);
       doc.text("Rental Refund Grand Total (incl. VAT)", 20, y + 3.5);
-      doc.text(`${AED} ${(baseTotal + vatAmt).toLocaleString("en-AE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, 192, y + 3.5, { align: "right" });
+      doc.text(`${AED} ${(baseTotal + vatAmt).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, 192, y + 3.5, { align: "right" });
       y += 14;
     }
   }

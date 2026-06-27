@@ -4,14 +4,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Calculator, Home, MapPin, Hash, CalendarDays, KeyRound, Building } from "lucide-react";
 
-function formatNumber(value) {
+function formatNumber(value, fixedDecimals = false) {
   if (value === "" || value === null || value === undefined) return "";
 
   const numericValue = String(value).replace(/,/g, "").trim();
   if (numericValue === "") return "";
 
+  if (fixedDecimals) {
+    const parsedValue = Number(numericValue);
+    return Number.isFinite(parsedValue)
+      ? parsedValue.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      : "";
+  }
+
   const [integerPart, decimalPart] = numericValue.split(".");
-  const formattedInteger = Number(integerPart || 0).toLocaleString("en-US");
+  const formattedInteger = Number(integerPart || 0).toLocaleString("en-IN");
 
   if (decimalPart === undefined) return formattedInteger;
 
@@ -55,6 +62,13 @@ export default function PropertyForm({ onCalculate }) {
 
   function handleNumberChange(field, value) {
     handleChange(field, formatNumber(sanitizeNumberInput(value)));
+  }
+
+  function handleNumberBlur(field) {
+    setFormData((prev) => ({
+      ...prev,
+      [field]: formatNumber(prev[field], true),
+    }));
   }
 
   function handleSubmit(e) {
@@ -130,6 +144,7 @@ export default function PropertyForm({ onCalculate }) {
                 placeholder="0.00"
                 value={formData[key]}
                 onChange={(e) => handleNumberChange(key, e.target.value)}
+                onBlur={() => handleNumberBlur(key)}
                 min="0"
                 step="0.01"
               />
@@ -206,6 +221,7 @@ export default function PropertyForm({ onCalculate }) {
               placeholder="0.00"
               value={formData.annualRent}
               onChange={(e) => handleNumberChange("annualRent", e.target.value)}
+              onBlur={() => handleNumberBlur("annualRent")}
               min="0"
               step="0.01"
             />
@@ -220,6 +236,7 @@ export default function PropertyForm({ onCalculate }) {
               placeholder="0.00"
               value={formData.securityDeposit}
               onChange={(e) => handleNumberChange("securityDeposit", e.target.value)}
+              onBlur={() => handleNumberBlur("securityDeposit")}
               min="0"
               step="0.01"
             />
